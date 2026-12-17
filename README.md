@@ -1,9 +1,29 @@
-# Inventario Taller – Evaluación Parcial 2 (DSY1105 · Caso 006D)
+# Inventario Taller – Evaluación Final Transversal (DSY1105 · Caso 006D)
+
+**Nombre de la app:** Inventario Taller
 
 App Android (Kotlin + Jetpack Compose + Material 3) para gestionar el inventario de un taller mecánico. Todos los datos son **ficticios**.
 
 **Integrantes:** Matias Osorio - Alexander Chandia **Equipo N°:** 8
 **Trello:** https://trello.com/b/2V5FGdHB  **Repositorio:** https://github.com/alexvnderv/InventarioTaller_Grupo8
+
+## Contenido de la entrega
+| Elemento | Ubicación |
+|---|---|
+| Código fuente de la app móvil | carpeta [`app/`](app/) (raíz del repositorio) |
+| Código fuente de los microservicios | **PENDIENTE:** completar con la carpeta del backend (p. ej. `backend/`) |
+| APK firmado | **PENDIENTE:** completar con la ruta (p. ej. `release/InventarioTaller.apk`) |
+| Archivo `.jks` y configuración de firma | **PENDIENTE:** completar con la ruta del `.jks` y el bloque `signingConfigs` de `app/build.gradle.kts` |
+| Evidencia de trabajo colaborativo | Historial de commits por persona: https://github.com/alexvnderv/InventarioTaller_Grupo8/commits/main y tablero de Trello |
+
+## Endpoints usados
+**Externos (API pública, consumidos con Retrofit):**
+| Método | URL | Uso en la app |
+|---|---|---|
+| GET | `https://jsonplaceholder.typicode.com/posts` | Módulo Posts (Menú lateral → Posts) |
+| GET | `https://raw.githubusercontent.com/alexvnderv/InventarioTaller_Grupo8/main/db.json` | Lista de proveedores (archivo `db.json` de este repositorio) |
+
+**Propios (microservicios del equipo):** **PENDIENTE:** listar aquí los endpoints del backend (método, ruta y qué operación CRUD realiza).
 
 ## Funcionalidades
 - **Pantalla de inicio**: logo de caja de inventario sobre un círculo del color principal y fondo liso.
@@ -34,6 +54,8 @@ recursos          NotificacionHelper
 3. Ingresar con `admin` / `1234` o `cliente` / `5678`. Para probar el aviso de stock bajo, entrar como `admin` y aceptar el permiso de notificaciones.
 4. Para probar el QR, generar un QR con el texto `LUB-001`, `FIL-001`, `LIQ-001` o `ADI-001`.
 5. Tests: `./gradlew test`.
+
+Requisitos: Android Studio reciente, **JDK 21** y conexión a internet (las APIs externas se consumen en línea).
 
 ## Módulo Posts (API REST)
 Integrado desde AppPosts_Grupo8: consume `GET https://jsonplaceholder.typicode.com/posts` con Retrofit + Gson.
