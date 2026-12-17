@@ -32,6 +32,11 @@ import com.example.camara.view.DrawerMenu
 import com.example.camara.ui.posts.PostScreen
 import com.example.camara.ui.posts.PostsViewModel
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import com.example.camara.data.model.Rol
+import com.example.camara.utils.NotificacionHelper
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import com.example.camara.ui.screen.IndicadoresScreen
 import com.example.camara.viewmodel.IndicadoresViewModel
 import com.example.camara.viewmodel.MovimientoViewModel
@@ -50,7 +55,10 @@ fun AppNav(
     hasCameraPermission: Boolean,
     onRequestPermission: () -> Unit,
     // Sesión: perfil del usuario y bloqueo por inactividad (también desde MainActivity)
-    sesionViewModel: SesionViewModel
+    sesionViewModel: SesionViewModel,
+    // Producto a editar al tocar la notificación de stock bajo (solo lo usa el admin)
+    productoAEditarId: Long? = null,
+    onProductoAEditarAtendido: () -> Unit = {}
 ) {
     val navController = rememberNavController()
 
@@ -68,6 +76,39 @@ fun AppNav(
     val sesion by sesionViewModel.estado.collectAsState()
     val esPropietario = sesionViewModel.esPropietario()
     val puedeAdministrarProductos = sesionViewModel.puedeAdministrarProductos()
+
+    val context = LocalContext.current
+
+    // Al tocar la notificación: si es el admin, abre el formulario de edición del producto.
+    // Si aún no inició sesión, espera a que ingrese; el cliente no puede editar, así que se descarta.
+    LaunchedEffect(productoAEditarId, sesion.rol) {
+        if (productoAEditarId == null) return@LaunchedEffect
+        when (sesion.rol) {
+            Rol.PROPIETARIO -> {
+                val producto = productoViewModel.productos.first { it.isNotEmpty() }
+                    .find { it.id == productoAEditarId }
+                if (producto != null) {
+                    productoViewModel.cargar(producto)
+                    navController.navigate("producto_form") { launchSingleTop = true }
+                }
+                onProductoAEditarAtendido()
+            }
+            Rol.CLIENTE -> onProductoAEditarAtendido()
+            null -> Unit
+        }
+    }
+
+    // Al entrar el admin, avisa de los productos que ya están con poco stock
+    LaunchedEffect(sesion.rol) {
+        if (sesion.rol != Rol.PROPIETARIO) return@LaunchedEffect
+        productoViewModel.productos.first { it.isNotEmpty() }
+        delay(500) // deja terminar la carga de datos iniciales
+        productoViewModel.productos.first()
+            .filter { it.estado == "Activo" && it.cantidad <= it.existenciaMinima }
+            .forEach {
+                NotificacionHelper.mostrarStockBajo(context, it.id, it.nombre, it.cantidad, it.existenciaMinima)
+            }
+    }
 
     // Bloqueo por inactividad: vuelve al login y borra el historial de pantallas
     LaunchedEffect(sesion.bloqueadaPorInactividad) {
@@ -134,7 +175,8 @@ fun AppNav(
             val username = backStackEntry.arguments?.getString("username").orEmpty()
             MovimientoFormScreen(
                 navController, username, movimientoViewModel, productoViewModel,
-                tiposPermitidos = sesionViewModel.tiposMovimientoPermitidos(movimientoViewModel.tipos)
+                tiposPermitidos = sesionViewModel.tiposMovimientoPermitidos(movimientoViewModel.tipos),
+                avisarStockBajo = esPropietario
             )
         }
 

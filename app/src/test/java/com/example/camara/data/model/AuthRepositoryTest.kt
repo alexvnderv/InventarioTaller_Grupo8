@@ -13,15 +13,15 @@ class AuthRepositoryTest : StringSpec({
     val hashClaveAyudante = "bf12ac4eabba9af8dcf743edfbf6fa83aedc7055109e7f7e09c60052d33ea048"
 
     val dueno = Credential("dueno", hashClaveDueno, Rol.PROPIETARIO)
-    val ayudante = Credential("ayudante", hashClaveAyudante, Rol.OPERADOR)
+    val ayudante = Credential("ayudante", hashClaveAyudante, Rol.CLIENTE)
     val repo = AuthRepository(listOf(dueno, ayudante))
 
     "login correcto devuelve la cuenta del propietario" {
         repo.login("dueno", "clave-dueno") shouldBe dueno
     }
 
-    "login correcto devuelve la cuenta del operador con su rol" {
-        repo.login("ayudante", "clave-ayudante")?.rol shouldBe Rol.OPERADOR
+    "login correcto devuelve la cuenta del cliente con su rol" {
+        repo.login("ayudante", "clave-ayudante")?.rol shouldBe Rol.CLIENTE
     }
 
     "contraseña incorrecta devuelve null" {
@@ -46,13 +46,31 @@ class AuthRepositoryTest : StringSpec({
 
     "con las cuentas por defecto una contraseña incorrecta no entra" {
         AuthRepository().login("admin", "incorrecta") shouldBe null
-        AuthRepository().login("operador", "incorrecta") shouldBe null
+        AuthRepository().login("cliente", "incorrecta") shouldBe null
     }
 
     "las cuentas por defecto tienen los roles esperados" {
         Credential.Propietario.rol shouldBe Rol.PROPIETARIO
-        Credential.Operador.rol shouldBe Rol.OPERADOR
+        Credential.Cliente.rol shouldBe Rol.CLIENTE
         Rol.PROPIETARIO.texto shouldBe "Propietario"
-        Rol.OPERADOR.texto shouldBe "Operador"
+        Rol.CLIENTE.texto shouldBe "Cliente"
+    }
+
+    "el cliente entra con el PIN 5678" {
+        AuthRepository().login("cliente", "5678") shouldBe Credential.Cliente
+    }
+
+    "el cliente no entra con el PIN del administrador ni con un PIN incorrecto" {
+        AuthRepository().login("cliente", "1234") shouldBe null
+        AuthRepository().login("cliente", "0000") shouldBe null
+    }
+
+    "el administrador sigue entrando con su PIN 1234" {
+        AuthRepository().login("admin", "1234") shouldBe Credential.Propietario
+    }
+
+    "el usuario no distingue mayúsculas de minúsculas" {
+        AuthRepository().login("Cliente", "5678") shouldBe Credential.Cliente
+        AuthRepository().login("ADMIN", "1234") shouldBe Credential.Propietario
     }
 })

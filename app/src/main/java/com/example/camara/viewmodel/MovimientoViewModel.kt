@@ -105,7 +105,7 @@ class MovimientoViewModel @JvmOverloads constructor(
         return !hayErrores
     }
 
-    fun guardar(usuario: String, onListo: () -> Unit) {
+    fun guardar(usuario: String, avisarStockBajo: Boolean = true, onListo: () -> Unit) {
         val a = _estado.value
         _estado.update { it.copy(isLoading = true) }
 
@@ -154,7 +154,7 @@ class MovimientoViewModel @JvmOverloads constructor(
                 )
             )
 
-            if (debeAvisarStockBajo(producto.cantidad, resultante, producto.existenciaMinima, producto.estado)) {
+            if (avisarStockBajo && debeAvisarStockBajo(producto.cantidad, resultante, producto.existenciaMinima, producto.estado)) {
                 NotificacionHelper.mostrarStockBajo(
                     getApplication(),
                     producto.id,

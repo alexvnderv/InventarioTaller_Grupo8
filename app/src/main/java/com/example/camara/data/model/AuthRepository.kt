@@ -4,12 +4,16 @@ import java.security.MessageDigest
 
 // Valida el inicio de sesión contra las cuentas registradas
 class AuthRepository(
-    private val cuentas: List<Credential> = listOf(Credential.Propietario, Credential.Operador)
+    private val cuentas: List<Credential> = listOf(
+        Credential.Propietario, Credential.Cliente
+    )
 ) {
-    // Devuelve la cuenta si usuario y contraseña son correctos; null si no
+    // Devuelve la cuenta si usuario y contraseña son correctos; null si no.
+    // El usuario no distingue mayúsculas (el teclado del teléfono suele poner la primera
+    // letra en mayúscula: "Cliente" debe entrar igual que "cliente"). La contraseña sí las distingue.
     fun login(username: String, password: String): Credential? {
         val hash = calcularHash(password)
-        return cuentas.find { it.username == username && it.passwordHash == hash }
+        return cuentas.find { it.username.equals(username, ignoreCase = true) && it.passwordHash == hash }
     }
 
     // Convierte la contraseña escrita en su hash SHA-256 (con sal) para compararla

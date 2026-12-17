@@ -13,7 +13,7 @@ object RetrofitClient {
     // Formato: https://raw.githubusercontent.com/<usuario>/<repositorio>/<rama>/
     // Si se usa un fork u otro repositorio, cambiar solo esta URL (debe terminar en "/").
     // Ojo: GitHub cachea el archivo unos minutos; tras un push los cambios pueden tardar en verse.
-    private const val BASE_URL = "https://raw.githubusercontent.com/mwvv/taller-inventory/main/"
+    private const val BASE_URL = "https://raw.githubusercontent.com/alexvnderv/InventarioTaller_Grupo8/main/"
 
     // Muestra en Logcat las peticiones y respuestas (útil para la demo)
     private val logging = HttpLoggingInterceptor().apply {

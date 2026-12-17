@@ -26,7 +26,7 @@ class SesionViewModelTest : StringSpec({
     afterSpec { Dispatchers.resetMain() }
 
     val propietario = Credential("admin", "h1", Rol.PROPIETARIO)
-    val operador = Credential("operador", "h2", Rol.OPERADOR)
+    val cliente = Credential("cliente", "h2", Rol.CLIENTE)
     val inactividad = SesionViewModel.TIEMPO_INACTIVIDAD_MS
 
     // Reloj falso que controlamos a mano: así no hay que esperar 2 minutos reales
@@ -73,7 +73,7 @@ class SesionViewModelTest : StringSpec({
     "registrarActividad actualiza la hora de la última actividad" {
         val reloj = Reloj(1_000L)
         sesionTest(reloj) { vm ->
-            vm.iniciar(operador)
+            vm.iniciar(cliente)
             reloj.ahora = 9_000L
             vm.registrarActividad()
             vm.estado.value.ultimaActividad shouldBe 9_000L
@@ -93,9 +93,9 @@ class SesionViewModelTest : StringSpec({
         }
     }
 
-    "el operador no puede administrar ni ver precios" {
+    "el cliente no puede administrar ni ver precios" {
         sesionTest { vm ->
-            vm.iniciar(operador)
+            vm.iniciar(cliente)
             vm.esPropietario() shouldBe false
             vm.puedeAdministrarProductos() shouldBe false
             vm.puedeVerPrecios() shouldBe false
@@ -108,10 +108,10 @@ class SesionViewModelTest : StringSpec({
         sesionTest { vm -> vm.esPropietario() shouldBe false }
     }
 
-    "el operador solo puede registrar ingresos, ventas y consumos" {
+    "el cliente solo puede registrar ingresos, ventas y consumos" {
         sesionTest { vm ->
             val todos = listOf("Ingreso", "Venta", "Consumo en servicio", "Ajuste", "Devolución")
-            vm.iniciar(operador)
+            vm.iniciar(cliente)
             vm.tiposMovimientoPermitidos(todos) shouldBe listOf("Ingreso", "Venta", "Consumo en servicio")
             vm.iniciar(propietario)
             vm.tiposMovimientoPermitidos(todos) shouldBe todos

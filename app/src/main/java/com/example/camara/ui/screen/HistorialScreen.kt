@@ -105,7 +105,7 @@ fun HistorialContentPreview() {
                     id = 2, productoId = 1, productoNombre = "Aceite 5W-30",
                     tipo = "Venta", cantidad = 2, fecha = 1_700_100_000_000,
                     motivo = "Venta mostrador", observacion = "Cliente frecuente",
-                    existenciaAnterior = 10, existenciaResultante = 8, usuario = "operador"
+                    existenciaAnterior = 10, existenciaResultante = 8, usuario = "cliente"
                 )
             ),
             onBack = {}

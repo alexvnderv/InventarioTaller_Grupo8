@@ -44,7 +44,9 @@ fun MovimientoFormScreen(
     username: String,
     viewModel: MovimientoViewModel,
     productoViewModel: ProductoViewModel,
-    tiposPermitidos: List<String> = viewModel.tipos
+    tiposPermitidos: List<String> = viewModel.tipos,
+    // Solo el admin recibe el aviso de stock bajo
+    avisarStockBajo: Boolean = true
 ) {
     val estado by viewModel.estado.collectAsState()
     val productos by productoViewModel.productos.collectAsState(initial = emptyList())
@@ -62,7 +64,7 @@ fun MovimientoFormScreen(
         onObservacionChange = viewModel::onObservacionChange,
         onRegistrar = {
             if (producto != null && viewModel.validarFormulario(producto.cantidad)) {
-                viewModel.guardar(username) { navController.popBackStack() }
+                viewModel.guardar(username, avisarStockBajo) { navController.popBackStack() }
             }
         },
         onBack = { navController.popBackStack() }

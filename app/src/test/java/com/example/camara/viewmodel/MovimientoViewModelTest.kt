@@ -223,7 +223,7 @@ class MovimientoViewModelTest : StringSpec({
             vm.iniciar(1)
             vm.onTipoChange("Venta"); vm.onCantidadChange("3")
 
-            vm.guardar("operador") { }
+            vm.guardar("cliente") { }
             advanceUntilIdle()
 
             prod.captured.cantidad shouldBe 7

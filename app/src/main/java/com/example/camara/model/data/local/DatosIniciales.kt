@@ -113,12 +113,12 @@ object DatosIniciales {
             MovimientoEntity(
                 productoId = 1, productoNombre = "Filtro de aceite", tipo = "Consumo en servicio", cantidad = 8,
                 fecha = ahora - 24 * hora, motivo = "Servicio mecánico", observacion = "",
-                existenciaAnterior = 10, existenciaResultante = 2, usuario = "operador"
+                existenciaAnterior = 10, existenciaResultante = 2, usuario = "cliente"
             ),
             MovimientoEntity(
                 productoId = 6, productoNombre = "Aceite 5W30 sintético 1L", tipo = "Venta", cantidad = 5,
                 fecha = ahora - 2 * hora, motivo = "Venta al cliente", observacion = "",
-                existenciaAnterior = 5, existenciaResultante = 0, usuario = "operador"
+                existenciaAnterior = 5, existenciaResultante = 0, usuario = "cliente"
             )
         )
     }
